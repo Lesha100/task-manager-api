@@ -13,6 +13,14 @@ return new class extends Migration
     {
         Schema::create('tasks', function (Blueprint $table) {
             $table->id();
+
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->timestamp('due_date')->nullable();
+            $table->string('priority');
+            $table->string('status');
+            $table->string('category',100)->nullable();
+
             $table->timestamps();
         });
     }
