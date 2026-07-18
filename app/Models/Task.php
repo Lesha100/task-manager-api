@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use OpenApi\Attributes as OA;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use Database\Factories\TaskFactory;
@@ -11,6 +12,20 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[OA\Schema(
+    schema: 'Task',
+    required: ['title', 'priority', 'status'],
+    properties: [
+        new OA\Property(property: 'id', type: 'integer', readOnly: true),
+        new OA\Property(property: 'title', type: 'string', maxLength: 255),
+        new OA\Property(property: 'description', type: 'string', nullable: true),
+        new OA\Property(property: 'due_date', type: 'string', format: 'date-time', nullable: true),
+        new OA\Property(property: 'create_date', type: 'string', format: 'date-time', readOnly: true),
+        new OA\Property(property: 'priority', type: 'string', enum: ['low', 'medium', 'high']),
+        new OA\Property(property: 'status', type: 'string', enum: ['pending', 'completed']),
+        new OA\Property(property: 'category', type: 'string', nullable: true),
+    ]
+)]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */

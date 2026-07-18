@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use OpenApi\Attributes as OA;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexTaskRequest;
 use App\Http\Requests\StoreTaskRequest;
@@ -19,6 +20,48 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      */
+    #[OA\Get(
+        path: '/api/tasks',
+        summary: 'Get tasks list',
+        tags: ['Tasks'],
+        parameters: [
+            new OA\Parameter(
+                name: 'search',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'string')
+            ),
+
+            new OA\Parameter(
+                name: 'sort',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    enum: ['due_date', 'created_at']
+                )
+            ),
+
+            new OA\Parameter(
+                name: 'per_page',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'integer',
+                    default: 10
+                )
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Tasks list',
+                content: new OA\JsonContent(
+                    type: 'object'
+                )
+            )
+        ]
+    )]
     public function index(IndexTaskRequest $request): AnonymousResourceCollection
     {
         $tasks = Task::query()
