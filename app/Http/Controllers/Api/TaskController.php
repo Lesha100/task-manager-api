@@ -13,7 +13,6 @@ use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
@@ -57,7 +56,13 @@ class TaskController extends Controller
                 response: 200,
                 description: 'Tasks list',
                 content: new OA\JsonContent(
-                    type: 'object'
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/Task')
+                        )
+                    ]
                 )
             )
         ]
@@ -77,6 +82,21 @@ class TaskController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+    #[OA\Post(
+        path: '/api/tasks',
+        summary: 'Create task',
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/Task')
+        ),
+        tags: ['Tasks'],
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'Task created'
+            )
+        ]
+    )]
     public function store(StoreTaskRequest $request): JsonResponse
     {
         $task = Task::create($request->validated());
@@ -90,6 +110,26 @@ class TaskController extends Controller
     /**
      * Display the specified resource.
      */
+    #[OA\Get(
+        path: '/api/tasks/{task}',
+        summary: 'Get task',
+        tags: ['Tasks'],
+        parameters: [
+            new OA\Parameter(
+                name: 'task',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(type: 'integer')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Task',
+                content: new OA\JsonContent(ref: '#/components/schemas/Task')
+            )
+        ]
+    )]
     public function show(Task $task): TaskResource
     {
         return TaskResource::make($task);
@@ -98,6 +138,29 @@ class TaskController extends Controller
     /**
      * Update the specified resource in storage.
      */
+    #[OA\Patch(
+        path: '/api/tasks/{task}',
+        summary: 'Update task',
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/Task')
+        ),
+        tags: ['Tasks'],
+        parameters: [
+            new OA\Parameter(
+                name: 'task',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(type: 'integer')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Task updated'
+            )
+        ]
+    )]
     public function update(UpdateTaskRequest $request, Task $task): JsonResponse
     {
         $task->update($request->validated());
@@ -111,6 +174,25 @@ class TaskController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    #[OA\Delete(
+        path: '/api/tasks/{task}',
+        summary: 'Delete task',
+        tags: ['Tasks'],
+        parameters: [
+            new OA\Parameter(
+                name: 'task',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(type: 'integer')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Task deleted'
+            )
+        ]
+    )]
     public function destroy(Task $task): JsonResponse
     {
         $task->delete();
